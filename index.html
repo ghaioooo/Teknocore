@@ -884,6 +884,40 @@ function togglePast(){
     status.textContent=message;
     status.className='push-status'+(type?' '+type:'');
   }
+
+  // Restore the real subscription state after every page load.
+  async function restorePushStatus(){
+    showStatus('جارٍ التحقق من حالة الإشعارات...');
+    try{
+      const OneSignal=window.TeknocoreOneSignal || await Promise.race([
+        window.TeknocorePushReady,
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة التحقق من OneSignal')),12000))
+      ]);
+      const optedIn=!!OneSignal.User.PushSubscription.optedIn;
+      const savedEmployee=localStorage.getItem('tek_push_employee');
+      if(savedEmployee && employeeIds[savedEmployee]) employeeSelect.value=savedEmployee;
+
+      if(optedIn){
+        if(savedEmployee && employeeIds[savedEmployee]){
+          const employeeName=employeeSelect.options[employeeSelect.selectedIndex].text;
+          showStatus('الإشعارات مفعّلة لهذا الموظف ('+employeeName+') على هذا الجهاز.','ok');
+        }else{
+          showStatus('الإشعارات مفعّلة على هذا الجهاز. اختر الموظف المرتبط به إذا لزم الأمر.','ok');
+        }
+      }else if('Notification' in window && Notification.permission==='denied'){
+        showStatus('إذن الإشعارات محظور من إعدادات المتصفح.','error');
+      }else if('Notification' in window && Notification.permission==='granted'){
+        showStatus('إذن المتصفح مسموح، لكن اشتراك OneSignal غير مفعّل حالياً. اضغط تفعيل لإكمال الاشتراك.','');
+      }else{
+        showStatus('الإشعارات غير مفعّلة على هذا الجهاز.','');
+      }
+    }catch(error){
+      console.error('Teknocore push status check failed:',error);
+      showStatus('تعذر التحقق من حالة الإشعارات حالياً. أعد تحميل الصفحة أو حاول لاحقاً.','error');
+    }
+  }
+  restorePushStatus();
+
   enableButton.addEventListener('click',async()=>{
     enableButton.disabled=true;
     showStatus('جارٍ فتح طلب تفعيل الإشعارات...');
@@ -942,7 +976,18 @@ function togglePast(){
   window.OneSignalDeferred.push((OneSignal)=>{
     OneSignal.User.PushSubscription.addEventListener('change',(event)=>{
       const optedIn=event && event.current ? event.current.optedIn : OneSignal.User.PushSubscription.optedIn;
-      if(optedIn) showStatus('تم تفعيل الإشعارات بنجاح لهذا الموظف.','ok');
+      if(optedIn){
+        const savedEmployee=localStorage.getItem('tek_push_employee');
+        if(savedEmployee && employeeIds[savedEmployee]) employeeSelect.value=savedEmployee;
+        const employeeName=savedEmployee && employeeIds[savedEmployee]
+          ? employeeSelect.options[employeeSelect.selectedIndex].text
+          : '';
+        showStatus(employeeName
+          ? 'الإشعارات مفعّلة لهذا الموظف ('+employeeName+') على هذا الجهاز.'
+          : 'الإشعارات مفعّلة على هذا الجهاز.','ok');
+      }else{
+        showStatus('اشتراك الإشعارات غير مفعّل على هذا الجهاز.','');
+      }
     });
   });
 })();
