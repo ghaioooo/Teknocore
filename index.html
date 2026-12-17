@@ -704,14 +704,11 @@ function buildRow(date, day, monthStr, empIdx, isToday, isPast, excludeCount) {
   const emp = employees[empIdx];
   const dow = date.getDay();
   const dateStr = monthStr + String(day).padStart(2,'0');
-  const weekLimit = new Date(today.getFullYear(),today.getMonth(),today.getDate()+4);
-  const isBeyondNextSevenDays = date > weekLimit;
   if (isToday) {
     const wrapper = document.createElement('tr');
     wrapper.dataset.emp = empIdx; wrapper.dataset.day = day;
     if (excludeCount) { wrapper.dataset.excludeCount = '1'; wrapper.classList.add('previous-month','hidden'); }
     wrapper.classList.add('today');
-    if(isBeyondNextSevenDays){wrapper.classList.add('future-week-hidden');}
     const tdWrap = document.createElement('td');
     tdWrap.colSpan = 4;
     tdWrap.style.cssText = 'padding:0;background:transparent;border:none';
@@ -738,7 +735,6 @@ function buildRow(date, day, monthStr, empIdx, isToday, isPast, excludeCount) {
     tr.dataset.emp = empIdx; tr.dataset.day = day;
     if (excludeCount) { tr.dataset.excludeCount = '1'; tr.classList.add('previous-month','hidden'); }
     if (isPast) { tr.classList.add('hidden'); tr.classList.add('past'); }
-    if (isBeyondNextSevenDays) { tr.classList.add('future-week-hidden'); }
     tr.style.cursor = 'pointer';
     tr.onclick = () => window.open('https://teknocore.qi.iq','_blank');
     tr.innerHTML = `
@@ -777,22 +773,9 @@ for(let day=1;day<=daysInMonth(currentYear,currentMonth);day++){
   buildRow(date,day,currentMonthPrefix,empForDate(date),date.getTime()===today.getTime(),date<today,false);
 }
 
-// إظهار أول خمس مناوبات قادمة فقط، ووضع زر التوسعة مباشرة بعد المناوبة الخامسة.
-const initialUpcomingRows = [...tbody.querySelectorAll('tr[data-emp]:not(.past):not(.previous-month)')].slice(0,5);
-if(initialUpcomingRows.length){
-  const toggleRow=document.createElement('tr');
-  toggleRow.className='month-sep future-toggle-row';
-  toggleRow.innerHTML=`<td colspan="4" style="padding:8px 0 14px!important;text-align:center">
-    <div class="future-toggle-wrap" style="margin:0">
-      <button class="future-toggle-btn" id="futureToggleBtn" type="button" aria-expanded="false" onclick="toggleFutureDays()">
-        <span id="futureToggleLabel">عرض بقية المناوبات</span>
-        <span class="toggle-icon" aria-hidden="true">⌄</span>
-      </button>
-    </div>
-  </td>`;
-  const lastInitialRow=initialUpcomingRows[initialUpcomingRows.length-1];
-  tbody.insertBefore(toggleRow,lastInitialRow.nextSibling);
-}
+// إخفاء كل المناوبات القادمة بعد أول خمس، مع إبقاء الأيام السابقة وآلية عرضها مستقلة.
+const upcomingRows=[...tbody.querySelectorAll('tr[data-emp]:not(.past):not(.previous-month)')];
+upcomingRows.slice(5).forEach(tr=>tr.classList.add('future-week-hidden'));
 
 function startHintClickAnimation() {
   const target = document.querySelector('#tableBody tr.today .emp-cell');
@@ -835,6 +818,17 @@ employees.forEach((emp,i)=>{
   filtersDiv.appendChild(btn);
   empBtns.push(btn);
 });
+
+// بطاقة التبديل بجانب بطاقات الموظفين: أول خمس مناوبات / كامل الجدول.
+const futureToggleBtn=document.createElement('button');
+futureToggleBtn.type='button';
+futureToggleBtn.id='futureToggleBtn';
+futureToggleBtn.className='filter-btn future-toggle-card';
+futureToggleBtn.setAttribute('aria-expanded','false');
+futureToggleBtn.innerHTML='<span class="btn-dot" style="background:#fbbf24"></span><span id="futureToggleLabel">عرض الكل</span>';
+futureToggleBtn.onclick=toggleFutureDays;
+filtersDiv.appendChild(futureToggleBtn);
+
 function setFilter(idx,clickedBtn){
   activeFilter=idx;
   allBtn.className='filter-btn';
@@ -862,13 +856,16 @@ function toggleFutureDays(){
   const label=document.getElementById('futureToggleLabel');
   button.classList.toggle('showing',showFutureDays);
   button.setAttribute('aria-expanded',String(showFutureDays));
-  label.textContent=showFutureDays?'إخفاء بقية المناوبات':'عرض بقية المناوبات';
-  document.querySelectorAll('#tableBody > tr.future-week-hidden').forEach((tr,i)=>{
-    const matches=activeFilter===-1||+tr.dataset.emp===activeFilter;
-    const show=showFutureDays&&matches;
-    tr.classList.toggle('hidden',!show);
-    if(show){tr.classList.add('revealed');tr.style.animationDelay=(i*.025)+'s';setTimeout(()=>tr.classList.remove('revealed'),500);}
-  });
+  label.textContent=showFutureDays?'عرض أول 5':'عرض الكل';
+  // أعد تطبيق الفلتر الحالي حتى تتزامن كل الصفوف مع حالة العرض دون كسر فلاتر الموظفين.
+  setFilter(activeFilter,activeFilter===-1?allBtn:empBtns[activeFilter]);
+  if(showFutureDays){
+    document.querySelectorAll('#tableBody > tr.future-week-hidden:not(.hidden)').forEach((tr,i)=>{
+      tr.classList.add('revealed');
+      tr.style.animationDelay=(i*.02)+'s';
+      setTimeout(()=>tr.classList.remove('revealed'),500);
+    });
+  }
 }
 function togglePast(){
   showPast=!showPast;
