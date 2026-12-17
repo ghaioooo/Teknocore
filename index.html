@@ -870,7 +870,7 @@ function togglePast(){
   const btn=document.getElementById('pastToggleBtn');
   const lbl=document.getElementById('pastToggleLabel');
   if(showPast){
-    btn.classList.add('showing'); lbl.textContent='إخفاء الأيام السابقة';
+    btn.classList.add('showing'); lbl.textContent='إخفاء';
     document.querySelectorAll('#tableBody > tr.past:not(.previous-month)').forEach((tr,i)=>{
       const isSep=tr.dataset.sep==='1';
       const match=isSep||activeFilter===-1||+tr.dataset.emp===activeFilter;
