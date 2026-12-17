@@ -15,6 +15,17 @@ on:
         options:
           - today
           - tomorrow
+      test_employee:
+        description: Employee override for manual tests only
+        required: true
+        type: choice
+        default: auto
+        options:
+          - auto
+          - sayed_ahmed
+          - ghassan_wathiq
+          - ghaith_kareem
+          - mohammed_hussein
 
 concurrency:
   group: teknocore-shift-reminders
@@ -41,4 +52,5 @@ jobs:
           ONESIGNAL_APP_ID: "8394df04-1725-4ae8-a1a9-a654d23cc591"
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
           REMINDER_MODE: ${{ inputs.reminder_mode || (github.event.schedule == '0 17 * * *' && 'tomorrow' || 'today') }}
+          TARGET_EMPLOYEE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_employee != 'auto' && inputs.test_employee || '' }}
         run: node scripts/send-shift-reminders.mjs
