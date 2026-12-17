@@ -42,10 +42,26 @@
     display:flex; align-items:center; justify-content:center;
     font-family:'Cairo',sans-serif; font-size:.78rem; font-weight:700;
   }
+  .clock-widget {
+    flex-direction:column; gap:2px; padding:6px 16px;
+    border-color:#00d4ff38;
+    background:linear-gradient(135deg,#172b40 0%,#111827 58%,#142238 100%);
+    box-shadow:inset 0 1px 0 #ffffff0b, 0 5px 18px #00d4ff0c;
+  }
+  .clock-caption {
+    display:flex; align-items:center; gap:6px;
+    color:#91a9bd; font-size:.62rem; font-weight:700;
+    line-height:1.1; letter-spacing:.4px;
+  }
+  .clock-caption::before {
+    content:""; width:6px; height:6px; border-radius:50%;
+    background:#35e0a1; box-shadow:0 0 8px #35e0a1a8;
+  }
   #liveClock {
-    display:block; color:inherit; font-size:clamp(1.15rem, 3.5vw, 1.55rem);
-    line-height:1.2; font-weight:900; white-space:nowrap;
-    letter-spacing:1px; font-variant-numeric:tabular-nums;
+    display:block; color:#eafaff; font-size:clamp(1.35rem, 4vw, 1.75rem);
+    line-height:1.15; font-weight:900; white-space:nowrap;
+    letter-spacing:2px; font-variant-numeric:tabular-nums;
+    text-shadow:0 0 16px #00d4ff35;
   }
   #weatherValue {
     display:block; color:inherit; font-size:.78rem;
@@ -61,7 +77,9 @@
   @media(max-width:520px) {
     .header-widgets { gap:5px; width:min(100%, 360px); }
     .header-widget { min-height:48px; padding:5px 8px; font-size:.7rem; border-radius:9px; }
-    #liveClock { font-size:clamp(1.08rem, 5vw, 1.35rem); }
+    .clock-widget { padding:5px 11px; gap:2px; }
+    .clock-caption { font-size:.58rem; }
+    #liveClock { font-size:clamp(1.22rem, 5.3vw, 1.5rem); letter-spacing:1.5px; }
     #weatherBtn { min-width:72px; max-width:44%; padding-inline:9px; }
     #weatherValue { font-size:.7rem; }
   }
@@ -404,7 +422,10 @@
   <h1>جدول متابعة تكتات التكنو ❄️</h1>
   <p>جدول الشهر الحالي | التناوب اليومي للموظفين</p>
   <div class="header-widgets">
-    <div class="header-widget" aria-label="الوقت المحلي"><strong id="liveClock">--:-- --</strong></div>
+    <div class="header-widget clock-widget" aria-label="الوقت المحلي">
+      <span class="clock-caption">الوقت الآن</span>
+      <strong id="liveClock">--:--:--</strong>
+    </div>
     <button class="header-widget" id="weatherBtn" type="button" aria-label="اضغط لعرض درجة الحرارة">
       <strong id="weatherValue">🌡️ --°C</strong>
     </button>
