@@ -340,15 +340,25 @@
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.TeknocoreOneSignal = null;
-  window.TeknocorePushReady = new Promise((resolve) => { window.TeknocoreResolvePush = resolve; });
+  window.TeknocorePushInitError = null;
+  window.TeknocorePushReady = new Promise((resolve, reject) => {
+    window.TeknocoreResolvePush = resolve;
+    window.TeknocoreRejectPush = reject;
+  });
   window.OneSignalDeferred.push(async function (OneSignal) {
-    await OneSignal.init({
-      appId: "8394df04-1725-4ae8-a1a9-a654d23cc591",
-      serviceWorkerPath: "/Teknocore/push/onesignal/OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: "/Teknocore/push/onesignal/" }
-    });
-    window.TeknocoreOneSignal = OneSignal;
-    window.TeknocoreResolvePush(OneSignal);
+    try {
+      await OneSignal.init({
+        appId: "8394df04-1725-4ae8-a1a9-a654d23cc591",
+        serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/Teknocore/push/onesignal/" }
+      });
+      window.TeknocoreOneSignal = OneSignal;
+      window.TeknocoreResolvePush(OneSignal);
+    } catch (error) {
+      window.TeknocorePushInitError = error;
+      console.error("Teknocore OneSignal initialization failed:", error);
+      window.TeknocoreRejectPush(error);
+    }
   });
 </script>
 </head>
@@ -861,8 +871,18 @@ function togglePast(){
       }
       // The permission prompt must be invoked directly from the click gesture,
       // before awaiting login or any other asynchronous work.
-      const OneSignal=window.TeknocoreOneSignal;
-      if(!OneSignal) throw new Error('خدمة الإشعارات لم تجهز بعد. أعد تحميل الصفحة ثم حاول مجدداً.');
+      let OneSignal=window.TeknocoreOneSignal;
+      if(!OneSignal){
+        try {
+          OneSignal=await Promise.race([
+            window.TeknocorePushReady,
+            new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة تهيئة الإشعارات. تحقق من إعدادات OneSignal وملف Service Worker ثم أعد المحاولة.')),12000))
+          ]);
+        } catch(initError) {
+          const detail=initError && initError.message ? initError.message : 'سبب غير معروف';
+          throw new Error('فشل تهيئة OneSignal: '+detail);
+        }
+      }
       const key=employeeSelect.value;
       const externalId=employeeIds[key];
       const nativePermission=OneSignal.Notifications.permissionNative;
