@@ -322,7 +322,35 @@
   #snowToggle:hover { transform: translateY(-2px); border-color: #bfeaff99; }
   #snowToggle.off { opacity: .5; filter: grayscale(1); }
   #snowToggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---- إعداد إشعارات المناوبات ---- */
+  .push-panel{width:min(100%,560px);margin:0 auto 16px;padding:13px 14px;border:1px solid #00d4ff30;border-radius:14px;background:linear-gradient(145deg,#14243a,#111827);box-shadow:0 8px 24px #0002}
+  .push-panel h2{font-size:.92rem;color:var(--accent);margin-bottom:5px;font-weight:900}
+  .push-panel p{font-size:.72rem;color:var(--muted);margin-bottom:10px;line-height:1.7}
+  .push-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .push-select{flex:1;min-width:150px;padding:9px 10px;border:1px solid #ffffff22;border-radius:9px;background:#0d1525;color:var(--text);font:700 .78rem 'Cairo',sans-serif}
+  .push-enable{padding:9px 13px;border:1px solid #00d4ff66;border-radius:9px;background:linear-gradient(135deg,#00d4ff24,#1a2236);color:#b6f2ff;font:800 .76rem 'Cairo',sans-serif;cursor:pointer}
+  .push-enable:disabled{opacity:.6;cursor:wait}
+  .push-status{display:block;min-height:1.4em;margin-top:8px;font-size:.68rem;color:#94a3b8}
+  .push-status.ok{color:#34d399}.push-status.error{color:#fb923c}
 </style>
+
+<!-- OneSignal Web Push -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.TeknocoreOneSignal = null;
+  window.TeknocorePushReady = new Promise((resolve) => { window.TeknocoreResolvePush = resolve; });
+  window.OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({
+      appId: "8394df04-1725-4ae8-a1a9-a654d23cc591",
+      serviceWorkerPath: "/Teknocore/push/onesignal/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/Teknocore/push/onesignal/" }
+    });
+    window.TeknocoreOneSignal = OneSignal;
+    window.TeknocoreResolvePush(OneSignal);
+  });
+</script>
 </head>
 <body>
 <div id="loadingScreen">
@@ -343,6 +371,22 @@
     </button>
   </div>
 </header>
+
+<div class="push-panel" id="pushPanel" aria-labelledby="pushTitle">
+  <h2 id="pushTitle">🔔 إشعارات المناوبة</h2>
+  <p>اختر اسمك لتفعيل تذكيرات المناوبة على هذا الجهاز. يمكنك تفعيلها من أكثر من جهاز للموظف نفسه.</p>
+  <div class="push-controls">
+    <select class="push-select" id="pushEmployee" aria-label="اختر الموظف">
+      <option value="sayed_ahmed">سيد أحمد</option>
+      <option value="ghassan_wathiq">غسان واثق</option>
+      <option value="ghaith_kareem">غيث كريم</option>
+      <option value="mohammed_hussein">محمد حسين</option>
+    </select>
+    <button class="push-enable" id="enablePushBtn" type="button">تفعيل الإشعارات</button>
+  </div>
+  <span class="push-status" id="pushStatus" role="status" aria-live="polite">الإشعارات غير مفعّلة على هذا الجهاز.</span>
+</div>
+
 
 <!-- وضع الشهر -->
 <div class="month-view" id="monthView">
@@ -787,6 +831,63 @@ function togglePast(){
       if (loadingScreen) loadingScreen.classList.add('done');
     }, 250);
   }, wait);
+})();
+
+
+// ---- OneSignal: اشتراك إشعارات الموظف على هذا الجهاز ----
+(function initEmployeePush(){
+  const employeeSelect=document.getElementById('pushEmployee');
+  const enableButton=document.getElementById('enablePushBtn');
+  const status=document.getElementById('pushStatus');
+  if(!employeeSelect||!enableButton||!status) return;
+  const employeeIds={
+    sayed_ahmed:'tek_employee_sayed_ahmed',
+    ghassan_wathiq:'tek_employee_ghassan_wathiq',
+    ghaith_kareem:'tek_employee_ghaith_kareem',
+    mohammed_hussein:'tek_employee_mohammed_hussein'
+  };
+  const saved=localStorage.getItem('tek_push_employee');
+  if(saved && employeeIds[saved]) employeeSelect.value=saved;
+  function showStatus(message,type=''){
+    status.textContent=message;
+    status.className='push-status'+(type?' '+type:'');
+  }
+  enableButton.addEventListener('click',async()=>{
+    enableButton.disabled=true;
+    showStatus('جارٍ تجهيز الاشتراك...');
+    try{
+      if(!('Notification' in window) || !('serviceWorker' in navigator)){
+        throw new Error('هذا المتصفح لا يدعم إشعارات الويب.');
+      }
+      const OneSignal=await Promise.race([
+        window.TeknocorePushReady,
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error('تعذر الاتصال بخدمة الإشعارات. أعد تحميل الصفحة وحاول مجدداً.')),15000))
+      ]);
+      const key=employeeSelect.value;
+      const externalId=employeeIds[key];
+      await OneSignal.login(externalId);
+      OneSignal.User.addTag('employee',key);
+      localStorage.setItem('tek_push_employee',key);
+      if(OneSignal.User.PushSubscription.optedIn){
+        showStatus('الإشعارات مفعّلة لهذا الموظف على هذا الجهاز.','ok');
+      }else{
+        await OneSignal.Slidedown.promptPush();
+        showStatus('أكمل خطوة السماح بالإشعارات في نافذة المتصفح. إذا رفضت الطلب، يمكنك المحاولة من إعدادات الموقع.');
+      }
+    }catch(error){
+      console.error('Teknocore push setup failed:',error);
+      showStatus(error && error.message ? error.message : 'حدث خطأ أثناء تفعيل الإشعارات.','error');
+    }finally{
+      enableButton.disabled=false;
+    }
+  });
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  window.OneSignalDeferred.push((OneSignal)=>{
+    OneSignal.User.PushSubscription.addEventListener('change',(event)=>{
+      const optedIn=event && event.current ? event.current.optedIn : OneSignal.User.PushSubscription.optedIn;
+      if(optedIn) showStatus('تم تفعيل الإشعارات بنجاح لهذا الموظف.','ok');
+    });
+  });
 })();
 </script>
 </body>
