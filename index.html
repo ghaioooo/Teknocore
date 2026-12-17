@@ -222,15 +222,7 @@
 
   .past-toggle-wrap { display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-bottom:18px }
   .top-actions{display:flex;align-items:stretch;justify-content:center;gap:9px;width:min(100%,560px);margin:0 auto 15px}
-  .top-actions .push-open{flex:1 1 0;justify-content:center;margin:0;min-width:0}
   .top-actions .past-toggle-btn{flex:1 1 0;justify-content:center;min-width:0;white-space:nowrap}
-  @media(max-width:420px){.top-actions{gap:6px}.top-actions .push-open,.top-actions .past-toggle-btn{padding:9px 8px;font-size:.7rem;gap:6px}}
-  .future-toggle-wrap { display:flex;justify-content:center;margin:0 auto 14px; }
-  .future-toggle-btn { display:flex;align-items:center;gap:9px;background:linear-gradient(145deg,#142b40,#111827);border:1px solid #00d4ff45;border-radius:13px;padding:10px 18px;font:700 .8rem 'Cairo',sans-serif;color:#9eeeff;cursor:pointer;transition:all .2s; }
-  .future-toggle-btn:hover { border-color:#00d4ff99;transform:translateY(-1px); }
-  .future-toggle-btn .toggle-icon { transition:transform .25s ease; }
-  .future-toggle-btn.showing .toggle-icon { transform:rotate(180deg); }
-  tr.future-week-hidden.revealed td { animation:fade-in-row .3s ease both; }
   .previous-month-toggle{border-color:#00d4ff35;color:#8deaff}
   .previous-month-toggle.showing{border-color:#00d4ff88;color:#b6f2ff;background:#00d4ff12}
   .past-toggle-btn { display:flex;align-items:center;gap:9px;background:linear-gradient(145deg,#142b40,#111827);border:1px solid #00d4ff45;border-radius:13px;padding:10px 18px;font:700 .8rem 'Cairo',sans-serif;color:#9eeeff;cursor:pointer;transition:all .2s }
@@ -357,23 +349,6 @@
   #snowToggle.off { opacity: .5; filter: grayscale(1); }
   #snowToggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  /* ---- إعداد إشعارات المناوبات ---- */
-  .push-open{display:flex;align-items:center;gap:8px;margin:0 auto 15px;padding:10px 17px;border:1px solid #00d4ff55;border-radius:12px;background:linear-gradient(135deg,#00d4ff20,#17243a);color:#b6f2ff;font:800 .8rem 'Cairo',sans-serif;cursor:pointer;box-shadow:0 6px 20px #0002}
-  .push-modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:#020617c9;backdrop-filter:blur(7px)}
-  .push-modal.open{display:flex}
-  .push-panel{width:min(100%,420px);padding:20px;border:1px solid #00d4ff55;border-radius:19px;background:linear-gradient(150deg,#172b45,#0c1424);box-shadow:0 22px 70px #0009;animation:pushModalIn .22s ease-out}
-  @keyframes pushModalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-  .push-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-  .push-panel h2{font-size:1rem;color:var(--accent);margin:0;font-weight:900}
-  .push-panel p{font-size:.76rem;color:var(--muted);margin:8px 0 15px;line-height:1.8}
-  .push-close{width:32px;height:32px;border:1px solid #ffffff22;border-radius:9px;background:#ffffff0b;color:#cbd5e1;font-size:1.1rem;cursor:pointer}
-  .push-controls{display:flex;gap:9px;align-items:center;flex-direction:column}
-  .push-select{width:100%;padding:11px;border:1px solid #ffffff22;border-radius:10px;background:#0d1525;color:var(--text);font:700 .82rem 'Cairo',sans-serif}
-  .push-enable{width:100%;padding:11px 14px;border:1px solid #00d4ff66;border-radius:10px;background:linear-gradient(135deg,#00d4ff30,#1a2236);color:#b6f2ff;font:800 .82rem 'Cairo',sans-serif;cursor:pointer}
-  .push-enable:disabled{opacity:.6;cursor:wait}
-  .push-status{display:block;min-height:1.4em;margin-top:10px;font-size:.72rem;color:#94a3b8;line-height:1.7}
-  .push-status.ok{color:#34d399}.push-status.error{color:#fb923c}
-
   .duty-summary {
     width:min(100%,390px); margin:10px auto 0; padding:9px 13px;
     display:flex; align-items:center; justify-content:space-between; gap:10px;
@@ -391,34 +366,6 @@
 
 </style>
 
-<!-- OneSignal Web Push -->
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  window.TeknocoreOneSignal = null;
-  window.TeknocorePushInitError = null;
-  window.TeknocorePushReady = new Promise((resolve, reject) => {
-    window.TeknocoreResolvePush = resolve;
-    window.TeknocoreRejectPush = reject;
-  });
-  window.OneSignalDeferred.push(async function (OneSignal) {
-    try {
-      await OneSignal.init({
-        appId: "8394df04-1725-4ae8-a1a9-a654d23cc591",
-        serviceWorkerPath: "/Teknocore/push/onesignal/OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "/Teknocore/push/onesignal/" }
-      });
-      // Set Arabic as the preferred notification language for this browser user.
-      OneSignal.User.setLanguage("ar");
-      window.TeknocoreOneSignal = OneSignal;
-      window.TeknocoreResolvePush(OneSignal);
-    } catch (error) {
-      window.TeknocorePushInitError = error;
-      console.error("Teknocore OneSignal initialization failed:", error);
-      window.TeknocoreRejectPush(error);
-    }
-  });
-</script>
 </head>
 <body>
 <div id="loadingScreen">
@@ -449,32 +396,11 @@
 </header>
 
 <div class="top-actions">
-  <button class="push-open" id="openPushModal" type="button">🔔 إعداد إشعارات المناوبة</button>
   <button class="past-toggle-btn" id="pastToggleBtn" onclick="togglePast()">
     <span class="toggle-icon">🕐</span>
     <span id="pastToggleLabel">عرض الأيام السابقة</span>
   </button>
 </div>
-<div class="push-modal" id="pushModal" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
-  <div class="push-panel" id="pushPanel">
-    <div class="push-modal-head">
-      <h2 id="pushTitle">فعّل إشعارات المناوبة</h2>
-      <button class="push-close" id="closePushModal" type="button" aria-label="إغلاق">×</button>
-    </div>
-    <p>اختر اسمك لتصلك تذكيرات مناوباتك وأي تغييرات تطرأ على جدولك. يبقى اشتراكك محفوظاً على هذا الجهاز.</p>
-    <div class="push-controls">
-      <select class="push-select" id="pushEmployee" aria-label="اختر الموظف">
-        <option value="sayed_ahmed">سيد أحمد</option>
-        <option value="ghassan_wathiq">غسان واثق</option>
-        <option value="ghaith_kareem">غيث كريم</option>
-        <option value="mohammed_hussein">محمد حسين</option>
-      </select>
-      <button class="push-enable" id="enablePushBtn" type="button">تفعيل الإشعارات</button>
-    </div>
-    <span class="push-status" id="pushStatus" role="status" aria-live="polite">الإشعارات غير مفعّلة على هذا الجهاز.</span>
-  </div>
-</div>
-
 
 <!-- وضع الشهر -->
 <div class="month-view" id="monthView">
@@ -837,9 +763,6 @@ for(let day=1;day<=daysInMonth(currentYear,currentMonth);day++){
   buildRow(date,day,currentMonthPrefix,empForDate(date),date.getTime()===today.getTime(),date<today,false);
 }
 
-// إخفاء كل المناوبات القادمة بعد أول خمس، مع إبقاء الأيام السابقة وآلية عرضها مستقلة.
-const upcomingRows=[...tbody.querySelectorAll('tr[data-emp]:not(.past):not(.previous-month)')];
-upcomingRows.slice(5).forEach(tr=>tr.classList.add('future-week-hidden'));
 
 function startHintClickAnimation() {
   const target = document.querySelector('#tableBody tr.today .emp-cell');
@@ -883,17 +806,6 @@ employees.forEach((emp,i)=>{
   empBtns.push(btn);
 });
 
-// بطاقة التبديل بجانب بطاقات الموظفين: أول خمس مناوبات / كامل الجدول.
-const futureToggleBtn=document.createElement('button');
-futureToggleBtn.type='button';
-futureToggleBtn.id='futureToggleBtn';
-futureToggleBtn.className='filter-btn future-toggle-card';
-futureToggleBtn.setAttribute('aria-expanded','true');
-futureToggleBtn.classList.add('showing');
-futureToggleBtn.innerHTML='<span class="btn-dot" style="background:#fbbf24"></span><span id="futureToggleLabel">أول 5 مناوبات</span>';
-futureToggleBtn.onclick=toggleFutureDays;
-filtersDiv.appendChild(futureToggleBtn);
-
 function setFilter(idx,clickedBtn){
   activeFilter=idx;
   allBtn.className='filter-btn';
@@ -905,8 +817,7 @@ function setFilter(idx,clickedBtn){
     const isPast=tr.classList.contains('past');
     const isPreviousMonth=tr.classList.contains('previous-month');
     const match=idx===-1||+tr.dataset.emp===idx;
-    const isBeyondWeek=tr.classList.contains('future-week-hidden');
-    const show=match&&(isPreviousMonth?showPreviousMonth:(!isPast||showPast))&&(!isBeyondWeek||showFutureDays);
+    const show=match&&(isPreviousMonth?showPreviousMonth:(!isPast||showPast));
     tr.classList.toggle('hidden',!show);
     if(show) visible++;
   });
@@ -914,24 +825,6 @@ function setFilter(idx,clickedBtn){
 }
 let showPreviousMonth=false;
 let showPast=false;
-let showFutureDays=true;
-function toggleFutureDays(){
-  showFutureDays=!showFutureDays;
-  const button=document.getElementById('futureToggleBtn');
-  const label=document.getElementById('futureToggleLabel');
-  button.classList.toggle('showing',showFutureDays);
-  button.setAttribute('aria-expanded',String(showFutureDays));
-  label.textContent=showFutureDays?'أول 5 مناوبات':'الشهر';
-  // أعد تطبيق الفلتر الحالي حتى تتزامن كل الصفوف مع حالة العرض دون كسر فلاتر الموظفين.
-  setFilter(activeFilter,activeFilter===-1?allBtn:empBtns[activeFilter]);
-  if(showFutureDays){
-    document.querySelectorAll('#tableBody > tr.future-week-hidden:not(.hidden)').forEach((tr,i)=>{
-      tr.classList.add('revealed');
-      tr.style.animationDelay=(i*.02)+'s';
-      setTimeout(()=>tr.classList.remove('revealed'),500);
-    });
-  }
-}
 function togglePast(){
   showPast=!showPast;
   const btn=document.getElementById('pastToggleBtn');
@@ -964,139 +857,23 @@ function togglePast(){
 })();
 
 
-// ---- OneSignal: اشتراك إشعارات الموظف على هذا الجهاز ----
-(function initEmployeePush(){
-  const employeeSelect=document.getElementById('pushEmployee');
-  const enableButton=document.getElementById('enablePushBtn');
-  const status=document.getElementById('pushStatus');
-  const modal=document.getElementById('pushModal');
-  const openModal=document.getElementById('openPushModal');
-  const closeModal=document.getElementById('closePushModal');
-  if(!employeeSelect||!enableButton||!status||!modal||!openModal||!closeModal) return;
-  const hideModal=()=>modal.classList.remove('open');
-  openModal.addEventListener('click',()=>modal.classList.add('open'));
-  closeModal.addEventListener('click',hideModal);
-  modal.addEventListener('click',(event)=>{if(event.target===modal) hideModal();});
-  document.addEventListener('keydown',(event)=>{if(event.key==='Escape') hideModal();});
-  const employeeIds={
-    sayed_ahmed:'tek_employee_sayed_ahmed',
-    ghassan_wathiq:'tek_employee_ghassan_wathiq',
-    ghaith_kareem:'tek_employee_ghaith_kareem',
-    mohammed_hussein:'tek_employee_mohammed_hussein'
-  };
-  const saved=localStorage.getItem('tek_push_employee');
-  if(saved && employeeIds[saved]) employeeSelect.value=saved;
-  function showStatus(message,type=''){
-    status.textContent=message;
-    status.className='push-status'+(type?' '+type:'');
-  }
-
-  // Restore the real subscription state after every page load.
-  async function restorePushStatus(){
-    showStatus('جارٍ التحقق من حالة الإشعارات...');
-    try{
-      const OneSignal=window.TeknocoreOneSignal || await Promise.race([
-        window.TeknocorePushReady,
-        new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة التحقق من OneSignal')),12000))
-      ]);
-      const optedIn=!!OneSignal.User.PushSubscription.optedIn;
-      const savedEmployee=localStorage.getItem('tek_push_employee');
-      if(savedEmployee && employeeIds[savedEmployee]) employeeSelect.value=savedEmployee;
-
-      if(optedIn){
-        if(savedEmployee && employeeIds[savedEmployee]){
-          const employeeName=employeeSelect.options[employeeSelect.selectedIndex].text;
-          showStatus('الإشعارات مفعّلة لهذا الموظف ('+employeeName+') على هذا الجهاز.','ok');
-        }else{
-          showStatus('الإشعارات مفعّلة على هذا الجهاز. اختر الموظف المرتبط به إذا لزم الأمر.','ok');
-        }
-      }else if('Notification' in window && Notification.permission==='denied'){
-        showStatus('إذن الإشعارات محظور من إعدادات المتصفح.','error');
-      }else if('Notification' in window && Notification.permission==='granted'){
-        showStatus('إذن المتصفح مسموح، لكن اشتراك OneSignal غير مفعّل حالياً. اضغط تفعيل لإكمال الاشتراك.','');
-      }else{
-        showStatus('الإشعارات غير مفعّلة على هذا الجهاز.','');
-      }
-    }catch(error){
-      console.error('Teknocore push status check failed:',error);
-      showStatus('تعذر التحقق من حالة الإشعارات حالياً. أعد تحميل الصفحة أو حاول لاحقاً.','error');
-    }
-  }
-  restorePushStatus();
-
-  enableButton.addEventListener('click',async()=>{
-    enableButton.disabled=true;
-    showStatus('جارٍ فتح طلب تفعيل الإشعارات...');
-    try{
-      if(!('Notification' in window) || !('serviceWorker' in navigator)){
-        throw new Error('هذا المتصفح لا يدعم إشعارات الويب.');
-      }
-      // The permission prompt must be invoked directly from the click gesture,
-      // before awaiting login or any other asynchronous work.
-      let OneSignal=window.TeknocoreOneSignal;
-      if(!OneSignal){
+// Remove any legacy OneSignal service worker and subscription for this site.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(async registrations => {
+    for (const registration of registrations) {
+      if (registration.scope.endsWith('/Teknocore/push/onesignal/')) {
         try {
-          OneSignal=await Promise.race([
-            window.TeknocorePushReady,
-            new Promise((_,reject)=>setTimeout(()=>reject(new Error('انتهت مهلة تهيئة الإشعارات. تحقق من إعدادات OneSignal وملف Service Worker ثم أعد المحاولة.')),12000))
-          ]);
-        } catch(initError) {
-          const detail=initError && initError.message ? initError.message : 'سبب غير معروف';
-          throw new Error('فشل تهيئة OneSignal: '+detail);
+          const subscription = await registration.pushManager.getSubscription();
+          if (subscription) await subscription.unsubscribe();
+        } catch (error) {
+          console.warn('Could not clear the old push subscription:', error);
         }
+        await registration.unregister();
       }
-      const key=employeeSelect.value;
-      const externalId=employeeIds[key];
-      const nativePermission=OneSignal.Notifications.permissionNative;
-      if(nativePermission==='denied'){
-        throw new Error('إذن الإشعارات محظور لهذا الموقع في المتصفح. افتح إعدادات الموقع وغيّر الإشعارات إلى سماح، ثم أعد المحاولة.');
-      }
-      if(!OneSignal.User.PushSubscription.optedIn && nativePermission!=='granted'){
-        showStatus('سيظهر الآن طلب السماح الرسمي من المتصفح. اختر «سماح» لإكمال التفعيل.');
-        await OneSignal.Notifications.requestPermission();
-      }
-      if(!OneSignal.User.PushSubscription.optedIn && OneSignal.Notifications.permissionNative==='granted'){
-        await OneSignal.User.PushSubscription.optIn();
-      }
-      if(!OneSignal.User.PushSubscription.optedIn){
-        showStatus('لم يكتمل الاشتراك. تأكد من اختيار «سماح» في نافذة المتصفح ثم حاول مجدداً.','error');
-        return;
-      }
-      // Reassign this device's OneSignal subscription to the selected employee.
-      // OneSignal.login switches the subscription's external user association;
-      // do not remove the old user's tag, because their other devices may still use it.
-      await OneSignal.login(externalId);
-      // Keep the selected employee's OneSignal user language explicitly Arabic.
-      OneSignal.User.setLanguage('ar');
-      await OneSignal.User.addTag('employee',key);
-      localStorage.setItem('tek_push_employee',key);
-      showStatus('تم تفعيل الإشعارات لهذا الموظف على هذا الجهاز.','ok');
-    }catch(error){
-      console.error('Teknocore push setup failed:',error);
-      showStatus(error && error.message ? error.message : 'حدث خطأ أثناء تفعيل الإشعارات.','error');
-    }finally{
-      enableButton.disabled=false;
     }
-  });
-  window.OneSignalDeferred=window.OneSignalDeferred||[];
-  window.OneSignalDeferred.push((OneSignal)=>{
-    OneSignal.User.PushSubscription.addEventListener('change',(event)=>{
-      const optedIn=event && event.current ? event.current.optedIn : OneSignal.User.PushSubscription.optedIn;
-      if(optedIn){
-        const savedEmployee=localStorage.getItem('tek_push_employee');
-        if(savedEmployee && employeeIds[savedEmployee]) employeeSelect.value=savedEmployee;
-        const employeeName=savedEmployee && employeeIds[savedEmployee]
-          ? employeeSelect.options[employeeSelect.selectedIndex].text
-          : '';
-        showStatus(employeeName
-          ? 'الإشعارات مفعّلة لهذا الموظف ('+employeeName+') على هذا الجهاز.'
-          : 'الإشعارات مفعّلة على هذا الجهاز.','ok');
-      }else{
-        showStatus('اشتراك الإشعارات غير مفعّل على هذا الجهاز.','');
-      }
-    });
-  });
-})();
+  }).catch(error => console.warn('Could not unregister old push worker:', error));
+}
+try { localStorage.removeItem('tek_push_employee'); } catch (error) {}
 </script>
 </body>
 </html>
