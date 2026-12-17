@@ -720,7 +720,7 @@ startHintClickAnimation();
 
 // ---- فلاتر ----
 const counts=[0,0,0,0];
-document.querySelectorAll('#tableBody tr:not(.month-sep)').forEach(tr=>{
+document.querySelectorAll('#tableBody > tr:not(.month-sep)').forEach(tr=>{
   if(tr.dataset.emp!==undefined && tr.dataset.excludeCount!=='1') counts[+tr.dataset.emp]++;
 });
 const filtersDiv=document.getElementById('filters');
@@ -746,7 +746,7 @@ function setFilter(idx,clickedBtn){
   if(idx===-1) allBtn.className='filter-btn active active-all';
   else clickedBtn.className=`filter-btn active active-${idx}`;
   let visible=0;
-  document.querySelectorAll('#tableBody tr:not(.month-sep)').forEach(tr=>{
+  document.querySelectorAll('#tableBody > tr:not(.month-sep)').forEach(tr=>{
     const isPast=tr.classList.contains('past');
     const isPreviousMonth=tr.classList.contains('previous-month');
     const match=idx===-1||+tr.dataset.emp===idx;
@@ -764,14 +764,14 @@ function togglePast(){
   const lbl=document.getElementById('pastToggleLabel');
   if(showPast){
     btn.classList.add('showing'); lbl.textContent='إخفاء الأيام السابقة';
-    document.querySelectorAll('#tableBody tr.past:not(.previous-month)').forEach((tr,i)=>{
+    document.querySelectorAll('#tableBody > tr.past:not(.previous-month)').forEach((tr,i)=>{
       const isSep=tr.dataset.sep==='1';
       const match=isSep||activeFilter===-1||+tr.dataset.emp===activeFilter;
       if(match){ tr.classList.remove('hidden'); tr.classList.add('revealed'); tr.style.animationDelay=(i*0.04)+'s'; setTimeout(()=>tr.classList.remove('revealed'),600); }
     });
   } else {
     btn.classList.remove('showing'); lbl.textContent='عرض الأيام السابقة';
-    document.querySelectorAll('#tableBody tr.past:not(.previous-month)').forEach(tr=>tr.classList.add('hidden'));
+    document.querySelectorAll('#tableBody > tr.past:not(.previous-month)').forEach(tr=>tr.classList.add('hidden'));
   }
 }
 
