@@ -861,7 +861,7 @@ const pastBtn=document.createElement('button');
 pastBtn.className='filter-btn past-filter-btn';
 pastBtn.id='pastToggleBtn';
 pastBtn.onclick=togglePast;
-pastBtn.innerHTML='<span class="btn-dot" style="background:#00d4ff"></span><span class="toggle-icon">◷</span><span id="pastToggleLabel">عرض الأيام السابقة</span>';
+pastBtn.innerHTML='<span class="btn-dot" style="background:#00d4ff"></span><span class="toggle-icon">◷</span><span id="pastToggleLabel">الأيام السابقة</span>';
 filtersDiv.appendChild(pastBtn);
 
 function setFilter(idx,clickedBtn){
@@ -895,7 +895,7 @@ function togglePast(){
       if(match){ tr.classList.remove('hidden'); tr.classList.add('revealed'); tr.style.animationDelay=(i*0.04)+'s'; setTimeout(()=>tr.classList.remove('revealed'),600); }
     });
   } else {
-    btn.classList.remove('showing'); lbl.textContent='عرض الأيام السابقة';
+    btn.classList.remove('showing'); lbl.textContent='الأيام السابقة';
     document.querySelectorAll('#tableBody > tr.past:not(.previous-month)').forEach(tr=>tr.classList.add('hidden'));
   }
 }
