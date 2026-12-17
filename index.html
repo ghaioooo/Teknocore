@@ -378,6 +378,47 @@
   .push-enable:disabled{opacity:.6;cursor:wait}
   .push-status{display:block;min-height:1.4em;margin-top:10px;font-size:.72rem;color:#94a3b8;line-height:1.7}
   .push-status.ok{color:#34d399}.push-status.error{color:#fb923c}
+
+  /* ---- تحسين بصري متوازن: بطاقات صغيرة وقراءة أوضح ---- */
+  header { margin-bottom:16px; }
+  .header-widgets { width:min(100%,390px); gap:8px; }
+  .header-widget { min-height:50px; }
+  .clock-widget { padding:5px 13px; }
+  #liveClock { font-size:clamp(1.25rem,4vw,1.6rem); letter-spacing:1.4px; }
+  #weatherBtn { max-width:42%; min-width:76px; }
+  .duty-summary {
+    width:min(100%,390px); margin:10px auto 0; padding:9px 13px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    border:1px solid #ffffff18; border-right:3px solid var(--duty-color,#34d399);
+    border-radius:11px; background:linear-gradient(110deg,#172338,#111827);
+    text-align:right; box-shadow:0 5px 16px #0002;
+  }
+  .duty-summary-label { color:#91a9bd; font-size:.68rem; font-weight:700; }
+  .duty-summary-name { color:var(--duty-color,#34d399); font-size:.92rem; font-weight:900; }
+  .duty-summary-date { color:#94a3b8; font-size:.68rem; white-space:nowrap; }
+  .filters { gap:6px; margin-bottom:14px; }
+  .filter-btn { min-height:39px; border-radius:9px; }
+  .today-row-wrap::before { animation:none; background:linear-gradient(90deg,transparent,var(--row-color,#00d4ff),transparent); opacity:.75; }
+  .day-num-ring::before, .day-num-ring::after { animation:none; }
+  .day-num-ring::before { background:var(--ring-color,var(--accent)); opacity:.85; }
+  .particle { display:none; }
+  .hint-pointer { display:none; }
+  tbody tr { animation:row-in .22s ease both; }
+  .today-row-wrap { padding:1px; }
+  .top-actions { gap:7px; }
+  .push-open, .past-toggle-btn { box-shadow:none; }
+  @media(max-width:520px) {
+    body { padding:18px 11px; }
+    header { margin-bottom:14px; }
+    .header-widgets { width:min(100%,350px); }
+    .duty-summary { width:min(100%,350px); padding:8px 11px; }
+    .duty-summary-name { font-size:.86rem; }
+    .filter-btn { min-height:37px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+  }
+
 </style>
 
 <!-- OneSignal Web Push -->
@@ -429,6 +470,10 @@
     <button class="header-widget" id="weatherBtn" type="button" aria-label="اضغط لعرض درجة الحرارة">
       <strong id="weatherValue">🌡️ --°C</strong>
     </button>
+  </div>
+  <div class="duty-summary" id="dutySummary" aria-live="polite">
+    <div><div class="duty-summary-label">المناوب اليوم</div><div class="duty-summary-name" id="dutySummaryName">جارٍ تحديد المناوب...</div></div>
+    <div class="duty-summary-date" id="dutySummaryDate"></div>
   </div>
 </header>
 
@@ -731,6 +776,17 @@ const anchorAug = new Date(2026, 7, 1);
 function empForDate(d) {
   const diff = Math.round((d - anchorAug) / 86400000);
   return (((diff % 4) + 4) % 4);
+}
+const dutyToday = new Date();
+const dutyIndex = empForDate(dutyToday);
+const dutySummaryName = document.getElementById('dutySummaryName');
+const dutySummaryDate = document.getElementById('dutySummaryDate');
+if (dutySummaryName && employees[dutyIndex]) {
+  dutySummaryName.textContent = employees[dutyIndex].name;
+  document.getElementById('dutySummary').style.setProperty('--duty-color', employees[dutyIndex].color);
+}
+if (dutySummaryDate) {
+  dutySummaryDate.textContent = dutyToday.toLocaleDateString('ar-IQ', {day:'numeric',month:'short'});
 }
 
 // ---- بناء جدول الشهر ----
