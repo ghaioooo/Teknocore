@@ -197,6 +197,13 @@
   tbody tr { animation: row-in 0.35s ease both; }
 
   .past-toggle-wrap { display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-bottom:18px }
+  .future-toggle-wrap { display:flex;justify-content:center;margin:0 auto 14px; }
+  .future-toggle-btn { display:flex;align-items:center;gap:9px;background:linear-gradient(145deg,#142b40,#111827);border:1px solid #00d4ff45;border-radius:13px;padding:10px 18px;font:700 .8rem 'Cairo',sans-serif;color:#9eeeff;cursor:pointer;transition:all .2s; }
+  .future-toggle-btn:hover { border-color:#00d4ff99;transform:translateY(-1px); }
+  .future-toggle-btn .toggle-icon { transition:transform .25s ease; }
+  .future-toggle-btn.showing .toggle-icon { transform:rotate(180deg); }
+  tr.future-week-hidden { display:none; }
+  tr.future-week-hidden.revealed td { animation:fade-in-row .3s ease both; }
   .previous-month-toggle{border-color:#00d4ff35;color:#8deaff}
   .previous-month-toggle.showing{border-color:#00d4ff88;color:#b6f2ff;background:#00d4ff12}
   .past-toggle-btn { display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid #ffffff18;border-radius:40px;padding:9px 22px;font-size:0.86rem;font-family:'Cairo',sans-serif;font-weight:700;color:var(--muted);cursor:pointer;transition:all 0.25s }
@@ -415,6 +422,12 @@
 <!-- وضع الشهر -->
 <div class="month-view" id="monthView">
   <div class="filters" id="filters"></div>
+  <div class="future-toggle-wrap">
+    <button class="future-toggle-btn" id="futureToggleBtn" type="button" aria-expanded="false" onclick="toggleFutureDays()">
+      <span id="futureToggleLabel">عرض بقية أيام الشهر</span>
+      <span class="toggle-icon" aria-hidden="true">⌄</span>
+    </button>
+  </div>
   <div class="past-toggle-wrap">
     <button class="past-toggle-btn" id="pastToggleBtn" onclick="togglePast()">
       <span class="toggle-icon">🕐</span>
@@ -697,11 +710,14 @@ function buildRow(date, day, monthStr, empIdx, isToday, isPast, excludeCount) {
   const emp = employees[empIdx];
   const dow = date.getDay();
   const dateStr = monthStr + String(day).padStart(2,'0');
+  const weekLimit = new Date(today.getFullYear(),today.getMonth(),today.getDate()+6);
+  const isBeyondNextSevenDays = date > weekLimit;
   if (isToday) {
     const wrapper = document.createElement('tr');
     wrapper.dataset.emp = empIdx; wrapper.dataset.day = day;
     if (excludeCount) { wrapper.dataset.excludeCount = '1'; wrapper.classList.add('previous-month','hidden'); }
     wrapper.classList.add('today');
+    if(isBeyondNextSevenDays){wrapper.classList.add('future-week-hidden');}
     const tdWrap = document.createElement('td');
     tdWrap.colSpan = 4;
     tdWrap.style.cssText = 'padding:0;background:transparent;border:none';
@@ -728,6 +744,7 @@ function buildRow(date, day, monthStr, empIdx, isToday, isPast, excludeCount) {
     tr.dataset.emp = empIdx; tr.dataset.day = day;
     if (excludeCount) { tr.dataset.excludeCount = '1'; tr.classList.add('previous-month','hidden'); }
     if (isPast) { tr.classList.add('hidden'); tr.classList.add('past'); }
+    if (isBeyondNextSevenDays) { tr.classList.add('future-week-hidden'); }
     tr.style.cursor = 'pointer';
     tr.onclick = () => window.open('https://teknocore.qi.iq','_blank');
     tr.innerHTML = `
@@ -818,7 +835,8 @@ function setFilter(idx,clickedBtn){
     const isPast=tr.classList.contains('past');
     const isPreviousMonth=tr.classList.contains('previous-month');
     const match=idx===-1||+tr.dataset.emp===idx;
-    const show=match&&(isPreviousMonth?showPreviousMonth:(!isPast||showPast));
+    const isBeyondWeek=tr.classList.contains('future-week-hidden');
+    const show=match&&(isPreviousMonth?showPreviousMonth:(!isPast||showPast))&&(!isBeyondWeek||showFutureDays);
     tr.classList.toggle('hidden',!show);
     if(show) visible++;
   });
@@ -826,6 +844,21 @@ function setFilter(idx,clickedBtn){
 }
 let showPreviousMonth=false;
 let showPast=false;
+let showFutureDays=false;
+function toggleFutureDays(){
+  showFutureDays=!showFutureDays;
+  const button=document.getElementById('futureToggleBtn');
+  const label=document.getElementById('futureToggleLabel');
+  button.classList.toggle('showing',showFutureDays);
+  button.setAttribute('aria-expanded',String(showFutureDays));
+  label.textContent=showFutureDays?'إخفاء بقية أيام الشهر':'عرض بقية أيام الشهر';
+  document.querySelectorAll('#tableBody > tr.future-week-hidden').forEach((tr,i)=>{
+    const matches=activeFilter===-1||+tr.dataset.emp===activeFilter;
+    const show=showFutureDays&&matches;
+    tr.classList.toggle('hidden',!show);
+    if(show){tr.classList.add('revealed');tr.style.animationDelay=(i*.025)+'s';setTimeout(()=>tr.classList.remove('revealed'),500);}
+  });
+}
 function togglePast(){
   showPast=!showPast;
   const btn=document.getElementById('pastToggleBtn');
@@ -946,14 +979,14 @@ function togglePast(){
         throw new Error('إذن الإشعارات محظور لهذا الموقع في المتصفح. افتح إعدادات الموقع وغيّر الإشعارات إلى سماح، ثم أعد المحاولة.');
       }
       if(!OneSignal.User.PushSubscription.optedIn && nativePermission!=='granted'){
-        const promptRequest=OneSignal.Slidedown.promptPush();
-        await promptRequest;
+        showStatus('سيظهر الآن طلب السماح الرسمي من المتصفح. اختر «سماح» لإكمال التفعيل.');
+        await OneSignal.Notifications.requestPermission();
       }
       if(!OneSignal.User.PushSubscription.optedIn && OneSignal.Notifications.permissionNative==='granted'){
         await OneSignal.User.PushSubscription.optIn();
       }
       if(!OneSignal.User.PushSubscription.optedIn){
-        showStatus('لم يكتمل الاشتراك بعد. إذا ظهرت نافذة OneSignal اضغط سماح، ثم وافق على طلب المتصفح.','error');
+        showStatus('لم يكتمل الاشتراك. تأكد من اختيار «سماح» في نافذة المتصفح ثم حاول مجدداً.','error');
         return;
       }
       // Reassign this device's OneSignal subscription to the selected employee.
