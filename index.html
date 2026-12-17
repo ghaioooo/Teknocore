@@ -358,6 +358,8 @@
         serviceWorkerPath: "/Teknocore/push/onesignal/OneSignalSDKWorker.js",
         serviceWorkerParam: { scope: "/Teknocore/push/onesignal/" }
       });
+      // Set Arabic as the preferred notification language for this browser user.
+      OneSignal.User.setLanguage("ar");
       window.TeknocoreOneSignal = OneSignal;
       window.TeknocoreResolvePush(OneSignal);
     } catch (error) {
@@ -924,6 +926,8 @@ function togglePast(){
       // OneSignal.login switches the subscription's external user association;
       // do not remove the old user's tag, because their other devices may still use it.
       await OneSignal.login(externalId);
+      // Keep the selected employee's OneSignal user language explicitly Arabic.
+      OneSignal.User.setLanguage('ar');
       await OneSignal.User.addTag('employee',key);
       localStorage.setItem('tek_push_employee',key);
       showStatus('تم تفعيل الإشعارات لهذا الموظف على هذا الجهاز.','ok');
