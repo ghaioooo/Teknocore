@@ -539,14 +539,9 @@ async function loadCurrentTemperature(latitude, longitude) {
   if (typeof temperature !== 'number') throw new Error('temperature unavailable');
   weatherValue.textContent = `${Math.round(temperature)}°C`;
 }
-weatherButton.addEventListener('click', () => {
+function requestWeatherLocation() {
   if (!navigator.geolocation) {
     weatherValue.textContent = 'الموقع غير مدعوم في هذا المتصفح';
-    return;
-  }
-  if (weatherCoordinates) {
-    loadCurrentTemperature(weatherCoordinates.latitude, weatherCoordinates.longitude)
-      .catch(() => { weatherValue.textContent = 'تعذر جلب الحرارة، حاول مجددًا'; });
     return;
   }
   weatherButton.disabled = true;
@@ -561,9 +556,21 @@ weatherButton.addEventListener('click', () => {
       weatherButton.disabled = false;
     }
   }, error => {
-    weatherValue.textContent = error.code === 1 ? 'يلزم السماح بالموقع لعرض الحرارة' : 'تعذر تحديد الموقع، حاول مجددًا';
+    weatherValue.textContent = error.code === 1
+      ? 'اسمح للموقع لعرض حرارة منطقتك'
+      : 'تعذر تحديد الموقع، اضغط للمحاولة مجددًا';
     weatherButton.disabled = false;
   }, { enableHighAccuracy:false, timeout:10000, maximumAge:900000 });
+}
+// طلب إذن الموقع تلقائياً عند فتح الموقع، دون الحاجة إلى الضغط على بطاقة الطقس.
+requestWeatherLocation();
+weatherButton.addEventListener('click', () => {
+  if (weatherCoordinates) {
+    loadCurrentTemperature(weatherCoordinates.latitude, weatherCoordinates.longitude)
+      .catch(() => { weatherValue.textContent = 'تعذر جلب الحرارة، حاول مجددًا'; });
+    return;
+  }
+  requestWeatherLocation();
 });
 
 // المرساة: 1 أغسطس 2026 = سيد أحمد (فهرس 0)، والتناوب مستمر يومياً بلا انقطاع، تُستخدم لحساب أي تاريخ
