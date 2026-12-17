@@ -422,12 +422,6 @@
 <!-- وضع الشهر -->
 <div class="month-view" id="monthView">
   <div class="filters" id="filters"></div>
-  <div class="future-toggle-wrap">
-    <button class="future-toggle-btn" id="futureToggleBtn" type="button" aria-expanded="false" onclick="toggleFutureDays()">
-      <span id="futureToggleLabel">عرض بقية أيام الشهر</span>
-      <span class="toggle-icon" aria-hidden="true">⌄</span>
-    </button>
-  </div>
   <div class="past-toggle-wrap">
     <button class="past-toggle-btn" id="pastToggleBtn" onclick="togglePast()">
       <span class="toggle-icon">🕐</span>
@@ -710,7 +704,7 @@ function buildRow(date, day, monthStr, empIdx, isToday, isPast, excludeCount) {
   const emp = employees[empIdx];
   const dow = date.getDay();
   const dateStr = monthStr + String(day).padStart(2,'0');
-  const weekLimit = new Date(today.getFullYear(),today.getMonth(),today.getDate()+6);
+  const weekLimit = new Date(today.getFullYear(),today.getMonth(),today.getDate()+4);
   const isBeyondNextSevenDays = date > weekLimit;
   if (isToday) {
     const wrapper = document.createElement('tr');
@@ -783,6 +777,23 @@ for(let day=1;day<=daysInMonth(currentYear,currentMonth);day++){
   buildRow(date,day,currentMonthPrefix,empForDate(date),date.getTime()===today.getTime(),date<today,false);
 }
 
+// إظهار أول خمس مناوبات قادمة فقط، ووضع زر التوسعة مباشرة بعد المناوبة الخامسة.
+const initialUpcomingRows = [...tbody.querySelectorAll('tr[data-emp]:not(.past):not(.previous-month)')].slice(0,5);
+if(initialUpcomingRows.length){
+  const toggleRow=document.createElement('tr');
+  toggleRow.className='month-sep future-toggle-row';
+  toggleRow.innerHTML=`<td colspan="4" style="padding:8px 0 14px!important;text-align:center">
+    <div class="future-toggle-wrap" style="margin:0">
+      <button class="future-toggle-btn" id="futureToggleBtn" type="button" aria-expanded="false" onclick="toggleFutureDays()">
+        <span id="futureToggleLabel">عرض بقية المناوبات</span>
+        <span class="toggle-icon" aria-hidden="true">⌄</span>
+      </button>
+    </div>
+  </td>`;
+  const lastInitialRow=initialUpcomingRows[initialUpcomingRows.length-1];
+  tbody.insertBefore(toggleRow,lastInitialRow.nextSibling);
+}
+
 function startHintClickAnimation() {
   const target = document.querySelector('#tableBody tr.today .emp-cell');
   if (!target) return;
@@ -851,7 +862,7 @@ function toggleFutureDays(){
   const label=document.getElementById('futureToggleLabel');
   button.classList.toggle('showing',showFutureDays);
   button.setAttribute('aria-expanded',String(showFutureDays));
-  label.textContent=showFutureDays?'إخفاء بقية أيام الشهر':'عرض بقية أيام الشهر';
+  label.textContent=showFutureDays?'إخفاء بقية المناوبات':'عرض بقية المناوبات';
   document.querySelectorAll('#tableBody > tr.future-week-hidden').forEach((tr,i)=>{
     const matches=activeFilter===-1||+tr.dataset.emp===activeFilter;
     const show=showFutureDays&&matches;
