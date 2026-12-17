@@ -854,26 +854,36 @@ function togglePast(){
   }
   enableButton.addEventListener('click',async()=>{
     enableButton.disabled=true;
-    showStatus('جارٍ تجهيز الاشتراك...');
+    showStatus('جارٍ فتح طلب تفعيل الإشعارات...');
     try{
       if(!('Notification' in window) || !('serviceWorker' in navigator)){
         throw new Error('هذا المتصفح لا يدعم إشعارات الويب.');
       }
-      const OneSignal=await Promise.race([
-        window.TeknocorePushReady,
-        new Promise((_,reject)=>setTimeout(()=>reject(new Error('تعذر الاتصال بخدمة الإشعارات. أعد تحميل الصفحة وحاول مجدداً.')),15000))
-      ]);
+      // The permission prompt must be invoked directly from the click gesture,
+      // before awaiting login or any other asynchronous work.
+      const OneSignal=window.TeknocoreOneSignal;
+      if(!OneSignal) throw new Error('خدمة الإشعارات لم تجهز بعد. أعد تحميل الصفحة ثم حاول مجدداً.');
       const key=employeeSelect.value;
       const externalId=employeeIds[key];
+      const nativePermission=OneSignal.Notifications.permissionNative;
+      if(nativePermission==='denied'){
+        throw new Error('إذن الإشعارات محظور لهذا الموقع في المتصفح. افتح إعدادات الموقع وغيّر الإشعارات إلى سماح، ثم أعد المحاولة.');
+      }
+      if(!OneSignal.User.PushSubscription.optedIn && nativePermission!=='granted'){
+        const promptRequest=OneSignal.Slidedown.promptPush();
+        await promptRequest;
+      }
+      if(!OneSignal.User.PushSubscription.optedIn && OneSignal.Notifications.permissionNative==='granted'){
+        await OneSignal.User.PushSubscription.optIn();
+      }
+      if(!OneSignal.User.PushSubscription.optedIn){
+        showStatus('لم يكتمل الاشتراك بعد. إذا ظهرت نافذة OneSignal اضغط سماح، ثم وافق على طلب المتصفح.','error');
+        return;
+      }
       await OneSignal.login(externalId);
       OneSignal.User.addTag('employee',key);
       localStorage.setItem('tek_push_employee',key);
-      if(OneSignal.User.PushSubscription.optedIn){
-        showStatus('الإشعارات مفعّلة لهذا الموظف على هذا الجهاز.','ok');
-      }else{
-        await OneSignal.Slidedown.promptPush();
-        showStatus('أكمل خطوة السماح بالإشعارات في نافذة المتصفح. إذا رفضت الطلب، يمكنك المحاولة من إعدادات الموقع.');
-      }
+      showStatus('تم تفعيل الإشعارات لهذا الموظف على هذا الجهاز.','ok');
     }catch(error){
       console.error('Teknocore push setup failed:',error);
       showStatus(error && error.message ? error.message : 'حدث خطأ أثناء تفعيل الإشعارات.','error');
