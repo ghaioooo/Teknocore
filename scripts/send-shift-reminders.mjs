@@ -73,14 +73,22 @@ const dateArabic = new Intl.DateTimeFormat("ar-IQ", {
 }).format(new Date(Date.UTC(targetDate.year, targetDate.month - 1, targetDate.day, 12)));
 
 const isTomorrow = MODE === "tomorrow";
-const headingAr = isTomorrow ? "🔔 تذكير بمناوبة الغد" : "🔔 اليوم مناوبتك";
-const contentAr = isTomorrow
-  ? `تذكير: غداً ${dateArabic} أنت الموظف المناوب في تكنوكور.`
-  : `اليوم ${dateArabic} أنت الموظف المناوب في تكنوكور. نتمنى لك يوماً موفقاً.`;
-const headingEn = isTomorrow ? "Shift reminder for tomorrow" : "Your shift is today";
-const contentEn = isTomorrow
-  ? `Reminder: you are on duty tomorrow, ${targetDateISO}.`
-  : `You are on duty today, ${targetDateISO}.`;
+const headingAr = TARGET_EMPLOYEE
+  ? (isTomorrow ? "🔔 اختبار تذكير مناوبة الغد" : "🔔 اختبار تذكير مناوبة اليوم")
+  : (isTomorrow ? "🔔 تذكير بمناوبة الغد" : "🔔 اليوم مناوبتك");
+const contentAr = TARGET_EMPLOYEE
+  ? `هذه رسالة اختبار موجهة إلى ${employee.name} فقط. تاريخ التذكير التجريبي: ${dateArabic}.`
+  : (isTomorrow
+      ? `تذكير: غداً ${dateArabic} أنت الموظف المناوب في تكنوكور.`
+      : `اليوم ${dateArabic} أنت الموظف المناوب في تكنوكور. نتمنى لك يوماً موفقاً.`);
+const headingEn = TARGET_EMPLOYEE
+  ? (isTomorrow ? "Test: tomorrow shift reminder" : "Test: today's shift reminder")
+  : (isTomorrow ? "Shift reminder for tomorrow" : "Your shift is today");
+const contentEn = TARGET_EMPLOYEE
+  ? `This is a test message for ${employee.name} only. Test reminder date: ${targetDateISO}.`
+  : (isTomorrow
+      ? `Reminder: you are on duty tomorrow, ${targetDateISO}.`
+      : `You are on duty today, ${targetDateISO}.`);
 
 const payload = {
   app_id: APP_ID,
