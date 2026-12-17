@@ -349,6 +349,31 @@
   #snowToggle.off { opacity: .5; filter: grayscale(1); }
   #snowToggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
+  .schedule-dropdown {
+    width:min(100%,900px); margin:14px auto 0;
+    border:1px solid #ffffff1c; border-radius:13px;
+    background:linear-gradient(145deg,#172338,#111827);
+    box-shadow:0 7px 20px #0002; overflow:hidden;
+  }
+  .schedule-dropdown > summary {
+    list-style:none; cursor:pointer; display:flex; align-items:center;
+    justify-content:space-between; gap:12px; padding:12px 15px;
+    color:var(--text); font-size:.86rem; font-weight:800;
+    user-select:none;
+  }
+  .schedule-dropdown > summary::-webkit-details-marker { display:none; }
+  .schedule-dropdown > summary::after {
+    content:"＋"; color:var(--accent); font-size:1.15rem; font-weight:900;
+    transition:transform .2s ease;
+  }
+  .schedule-dropdown[open] > summary::after { content:"−"; }
+  .schedule-dropdown[open] > summary { border-bottom:1px solid #ffffff16; }
+  .schedule-dropdown-content { padding:12px; }
+  @media(max-width:520px) {
+    .schedule-dropdown { margin-top:12px; }
+    .schedule-dropdown > summary { padding:11px 13px; }
+    .schedule-dropdown-content { padding:9px; }
+  }
   .duty-cards {
     grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
     gap:9px; width:100%; margin-top:1px;
@@ -408,6 +433,9 @@
 </div>
 </header>
 
+<details class="schedule-dropdown">
+  <summary>عرض جدول المناوبات والتفاصيل</summary>
+  <div class="schedule-dropdown-content">
 <div class="top-actions">
   <button class="past-toggle-btn" id="pastToggleBtn" onclick="togglePast()">
     <span class="toggle-icon">🕐</span>
@@ -425,6 +453,8 @@
 </div>
 
 <div id="emptyMsg">لا توجد نتائج</div>
+  </div>
+</details>
 
 <script>
 const loaderStart = performance.now();
