@@ -349,19 +349,26 @@
   #snowToggle.off { opacity: .5; filter: grayscale(1); }
   #snowToggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
+  .duty-cards {
+    grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px; width:100%; margin-top:1px;
+  }
   .duty-summary {
-    width:min(100%,390px); margin:10px auto 0; padding:9px 13px;
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    min-width:0; width:100%; margin:0; padding:9px 11px;
+    display:flex; align-items:center; justify-content:space-between; gap:6px;
     border:1px solid #ffffff18; border-right:3px solid var(--duty-color,#34d399);
     border-radius:11px; background:linear-gradient(110deg,#172338,#111827);
     text-align:right; box-shadow:0 5px 16px #0002;
   }
-  .duty-summary-label { color:#91a9bd; font-size:.68rem; font-weight:700; }
-  .duty-summary-name { color:var(--duty-color,#34d399); font-size:.92rem; font-weight:900; }
-  .duty-summary-date { color:#94a3b8; font-size:.68rem; white-space:nowrap; }
+  .duty-summary-label { color:#91a9bd; font-size:.66rem; font-weight:700; }
+  .duty-summary-name { color:var(--duty-color,#34d399); font-size:.88rem; font-weight:900; }
+  .duty-summary-date { color:#94a3b8; font-size:.64rem; white-space:nowrap; }
+  .next-duty-summary { background:linear-gradient(110deg,#1b2638,#141d2d); }
   @media(max-width:520px) {
-    .duty-summary { width:min(100%,350px); padding:8px 11px; }
-    .duty-summary-name { font-size:.86rem; }
+    .duty-cards { gap:7px; }
+    .duty-summary { padding:8px 8px; }
+    .duty-summary-name { font-size:.78rem; }
+    .duty-summary-date { font-size:.59rem; }
   }
 
 </style>
@@ -388,10 +395,16 @@
       <span class="weather-caption">درجة الحرارة</span>
       <strong id="weatherValue">--°C</strong>
     </button>
-    <div class="duty-summary" id="dutySummary" aria-live="polite">
-    <div><div class="duty-summary-label">المناوب اليوم</div><div class="duty-summary-name" id="dutySummaryName">جارٍ تحديد المناوب...</div></div>
-    <div class="duty-summary-date" id="dutySummaryDate"></div>
-  </div>
+    <div class="duty-cards">
+      <div class="duty-summary" id="dutySummary" aria-live="polite">
+        <div><div class="duty-summary-label">المناوب اليوم</div><div class="duty-summary-name" id="dutySummaryName">جارٍ تحديد المناوب...</div></div>
+        <div class="duty-summary-date" id="dutySummaryDate"></div>
+      </div>
+      <div class="duty-summary next-duty-summary" id="nextDutySummary" aria-live="polite">
+        <div><div class="duty-summary-label">المناوب القادم</div><div class="duty-summary-name" id="nextDutySummaryName">جارٍ تحديد المناوب...</div></div>
+        <div class="duty-summary-date" id="nextDutySummaryDate"></div>
+      </div>
+    </div>
 </div>
 </header>
 
@@ -677,14 +690,25 @@ function empForDate(d) {
 
 const dutyToday = new Date();
 const dutyIndex = empForDate(dutyToday);
+const nextDutyDate = new Date(dutyToday.getFullYear(), dutyToday.getMonth(), dutyToday.getDate() + 1);
+const nextDutyIndex = empForDate(nextDutyDate);
 const dutySummaryName = document.getElementById('dutySummaryName');
 const dutySummaryDate = document.getElementById('dutySummaryDate');
+const nextDutySummaryName = document.getElementById('nextDutySummaryName');
+const nextDutySummaryDate = document.getElementById('nextDutySummaryDate');
 if (dutySummaryName && employees[dutyIndex]) {
   dutySummaryName.textContent = employees[dutyIndex].name;
   document.getElementById('dutySummary').style.setProperty('--duty-color', employees[dutyIndex].color);
 }
 if (dutySummaryDate) {
   dutySummaryDate.textContent = dutyToday.toLocaleDateString('ar-IQ', {day:'numeric',month:'short'});
+}
+if (nextDutySummaryName && employees[nextDutyIndex]) {
+  nextDutySummaryName.textContent = employees[nextDutyIndex].name;
+  document.getElementById('nextDutySummary').style.setProperty('--duty-color', employees[nextDutyIndex].color);
+}
+if (nextDutySummaryDate) {
+  nextDutySummaryDate.textContent = nextDutyDate.toLocaleDateString('ar-IQ', {day:'numeric',month:'short'});
 }
 
 
