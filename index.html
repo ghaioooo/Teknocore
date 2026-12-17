@@ -202,7 +202,6 @@
   .future-toggle-btn:hover { border-color:#00d4ff99;transform:translateY(-1px); }
   .future-toggle-btn .toggle-icon { transition:transform .25s ease; }
   .future-toggle-btn.showing .toggle-icon { transform:rotate(180deg); }
-  tr.future-week-hidden { display:none; }
   tr.future-week-hidden.revealed td { animation:fade-in-row .3s ease both; }
   .previous-month-toggle{border-color:#00d4ff35;color:#8deaff}
   .previous-month-toggle.showing{border-color:#00d4ff88;color:#b6f2ff;background:#00d4ff12}
@@ -825,7 +824,7 @@ futureToggleBtn.type='button';
 futureToggleBtn.id='futureToggleBtn';
 futureToggleBtn.className='filter-btn future-toggle-card';
 futureToggleBtn.setAttribute('aria-expanded','false');
-futureToggleBtn.innerHTML='<span class="btn-dot" style="background:#fbbf24"></span><span id="futureToggleLabel">عرض الكل</span>';
+futureToggleBtn.innerHTML='<span class="btn-dot" style="background:#fbbf24"></span><span id="futureToggleLabel">الشهر</span>';
 futureToggleBtn.onclick=toggleFutureDays;
 filtersDiv.appendChild(futureToggleBtn);
 
@@ -856,7 +855,7 @@ function toggleFutureDays(){
   const label=document.getElementById('futureToggleLabel');
   button.classList.toggle('showing',showFutureDays);
   button.setAttribute('aria-expanded',String(showFutureDays));
-  label.textContent=showFutureDays?'عرض أول 5':'عرض الكل';
+  label.textContent=showFutureDays?'أول 5 مناوبات':'الشهر';
   // أعد تطبيق الفلتر الحالي حتى تتزامن كل الصفوف مع حالة العرض دون كسر فلاتر الموظفين.
   setFilter(activeFilter,activeFilter===-1?allBtn:empBtns[activeFilter]);
   if(showFutureDays){
