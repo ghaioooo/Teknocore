@@ -920,8 +920,11 @@ function togglePast(){
         showStatus('لم يكتمل الاشتراك بعد. إذا ظهرت نافذة OneSignal اضغط سماح، ثم وافق على طلب المتصفح.','error');
         return;
       }
+      // Reassign this device's OneSignal subscription to the selected employee.
+      // OneSignal.login switches the subscription's external user association;
+      // do not remove the old user's tag, because their other devices may still use it.
       await OneSignal.login(externalId);
-      OneSignal.User.addTag('employee',key);
+      await OneSignal.User.addTag('employee',key);
       localStorage.setItem('tek_push_employee',key);
       showStatus('تم تفعيل الإشعارات لهذا الموظف على هذا الجهاز.','ok');
     }catch(error){
