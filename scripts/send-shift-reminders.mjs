@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 const APP_ID = process.env.ONESIGNAL_APP_ID;
 const REST_API_KEY = process.env.ONESIGNAL_REST_API_KEY;
 const MODE = process.env.REMINDER_MODE;
+const TARGET_EMPLOYEE = process.env.TARGET_EMPLOYEE || "";
 
 if (!APP_ID || !REST_API_KEY) {
   throw new Error("Missing ONESIGNAL_APP_ID or ONESIGNAL_REST_API_KEY secret.");
@@ -57,7 +58,13 @@ function stableIdempotencyKey(value) {
 
 const targetDate = targetDateForMode();
 const targetDateISO = dateString(targetDate);
-const employee = employees[employeeIndexForDate(targetDate)];
+const scheduledEmployee = employees[employeeIndexForDate(targetDate)];
+const employee = TARGET_EMPLOYEE
+  ? employees.find(item => item.key === TARGET_EMPLOYEE)
+  : scheduledEmployee;
+if (!employee) {
+  throw new Error(`Unknown TARGET_EMPLOYEE: ${TARGET_EMPLOYEE}`);
+}
 const dateArabic = new Intl.DateTimeFormat("ar-IQ", {
   timeZone: "UTC",
   weekday: "long",
@@ -108,6 +115,7 @@ console.log(JSON.stringify({
   mode: MODE,
   targetDate: targetDateISO,
   employee: employee.name,
+  employeeOverride: Boolean(TARGET_EMPLOYEE),
   notificationId: result.id,
   errors: result.errors ?? null,
 }, null, 2));
