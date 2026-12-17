@@ -112,6 +112,11 @@
   .count-badge { display: inline-flex; align-items: center; width: fit-content; background: #ffffff0c; border: 1px solid #ffffff10; border-radius: 20px; padding: 0 5px; font-size: .58rem; line-height: 1.6; color: var(--muted); }
   .filter-btn.active .count-badge { color: var(--btn-color, #b6f2ff); border-color: color-mix(in srgb, var(--btn-color, var(--accent)) 35%, transparent); background: color-mix(in srgb, var(--btn-color, var(--accent)) 10%, transparent); }
   .filter-btn.active-all .count-badge { display: none; }
+  .past-filter-btn { border-color:#00d4ff45; color:#9eeeff; }
+  .past-filter-btn .toggle-icon { font-size:.9rem; transition:transform .25s ease; }
+  .past-filter-btn.showing { border-color:#00d4ff88; color:#b6f2ff; background:linear-gradient(145deg,#00d4ff20,#1a2236 75%); }
+  .past-filter-btn.showing .toggle-icon { transform:rotate(180deg); }
+
 
   /* ---- جدول ---- */
   table { width: 100%; max-width: 820px; margin: 0 auto; border-collapse: separate; border-spacing: 0 6px; }
@@ -367,12 +372,6 @@
     line-height:1; transition:transform .2s ease; margin-inline-start:2px;
   }
   .schedule-dropdown[open] > summary::after { transform:rotate(180deg); }
-  .schedule-state {
-    margin-inline-start:auto; color:var(--muted); font-size:.72rem;
-    font-weight:600; white-space:nowrap;
-  }
-  .schedule-state::before { content:attr(data-closed); }
-  .schedule-dropdown[open] .schedule-state::before { content:attr(data-open); }
   .schedule-dropdown[open] > summary { border-bottom:1px solid #ffffff16; }
   .schedule-dropdown-content { padding:12px; }
   @media(max-width:520px) {
@@ -440,15 +439,8 @@
 </header>
 
 <details class="schedule-dropdown">
-  <summary><span>عرض جدول المناوبات والتفاصيل</span><span class="schedule-state" data-closed="الجدول مخفي" data-open="الجدول ظاهر" aria-live="polite"></span></summary>
+  <summary><span>عرض جدول المناوبات والتفاصيل</span></summary>
   <div class="schedule-dropdown-content">
-<div class="top-actions">
-  <button class="past-toggle-btn" id="pastToggleBtn" onclick="togglePast()">
-    <span class="toggle-icon">🕐</span>
-    <span id="pastToggleLabel">عرض الأيام السابقة</span>
-  </button>
-</div>
-
 <!-- وضع الشهر -->
 <div class="month-view" id="monthView">
   <div class="filters" id="filters"></div>
@@ -865,6 +857,12 @@ employees.forEach((emp,i)=>{
   filtersDiv.appendChild(btn);
   empBtns.push(btn);
 });
+const pastBtn=document.createElement('button');
+pastBtn.className='filter-btn past-filter-btn';
+pastBtn.id='pastToggleBtn';
+pastBtn.onclick=togglePast;
+pastBtn.innerHTML='<span class="btn-dot" style="background:#00d4ff"></span><span class="toggle-icon">◷</span><span id="pastToggleLabel">عرض الأيام السابقة</span>';
+filtersDiv.appendChild(pastBtn);
 
 function setFilter(idx,clickedBtn){
   activeFilter=idx;
