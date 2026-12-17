@@ -31,57 +31,52 @@
   header h1 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 900; color: var(--accent); text-shadow: 0 0 20px #00d4ff55; }
   header p { color: var(--muted); margin-top: 6px; font-size: 0.9rem; }
   .header-widgets {
-    display:grid; grid-template-columns:minmax(0, 1fr) auto;
-    align-items:stretch; gap:7px; width:min(100%, 420px); margin:10px auto 0;
+    display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+    align-items:stretch; gap:9px; width:min(100%,420px); margin:12px auto 0;
   }
   .header-widget {
-    min-width:0; min-height:54px; padding:6px 12px;
-    border:1px solid #ffffff16; border-radius:10px;
-    background:linear-gradient(145deg, #1a2236, #121a2b);
-    box-shadow:none; color:var(--text); text-align:center;
+    min-width:0; min-height:68px; padding:10px 13px;
+    border:1px solid #ffffff18; border-radius:13px;
+    background:linear-gradient(145deg,#1b2940 0%,#111a2b 100%);
+    box-shadow:0 7px 20px #0003,inset 0 1px 0 #ffffff0b;
+    color:var(--text); text-align:center;
     display:flex; align-items:center; justify-content:center;
     font-family:'Cairo',sans-serif; font-size:.78rem; font-weight:700;
   }
-  .clock-widget {
-    flex-direction:column; gap:2px; padding:6px 16px;
-    border-color:#00d4ff38;
-    background:linear-gradient(135deg,#172b40 0%,#111827 58%,#142238 100%);
-    box-shadow:inset 0 1px 0 #ffffff0b, 0 5px 18px #00d4ff0c;
-  }
-  .clock-caption {
-    display:flex; align-items:center; gap:6px;
-    color:#91a9bd; font-size:.62rem; font-weight:700;
-    line-height:1.1; letter-spacing:.4px;
+  .clock-widget { flex-direction:column; gap:5px; border-color:#36c8e52e; }
+  .clock-caption,.weather-caption {
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    color:#9bb0c5; font-size:.66rem; font-weight:700; line-height:1.2;
   }
   .clock-caption::before {
     content:""; width:6px; height:6px; border-radius:50%;
-    background:#35e0a1; box-shadow:0 0 8px #35e0a1a8;
+    background:#35d6a0; box-shadow:0 0 8px #35d6a080;
   }
   #liveClock {
-    display:block; color:#eafaff; font-size:clamp(1.35rem, 4vw, 1.75rem);
+    display:block; color:#f0f8ff; font-size:clamp(1.45rem,4.5vw,1.85rem);
     line-height:1.15; font-weight:900; white-space:nowrap;
     letter-spacing:2px; font-variant-numeric:tabular-nums;
-    text-shadow:0 0 16px #00d4ff35;
-  }
-  #weatherValue {
-    display:block; color:inherit; font-size:.78rem;
-    line-height:1.35; font-weight:800; white-space:normal;
   }
   #weatherBtn {
-    width:fit-content; max-width:46%; min-width:78px; justify-self:start;
-    padding-inline:12px; cursor:pointer;
-    transition:border-color .2s, background .2s, transform .2s;
+    flex-direction:column; gap:5px; width:100%; min-width:0;
+    cursor:pointer; border-color:#e9b65a30;
+    background:linear-gradient(145deg,#302b25 0%,#171d2b 100%);
+    transition:border-color .2s,background .2s,transform .2s;
   }
-  #weatherBtn:hover { border-color:#00d4ff65; background:linear-gradient(145deg, #00d4ff20, #1a2236 75%); transform:translateY(-1px); }
+  .weather-caption::before { content:"☀"; color:#f4c56a; font-size:.9rem; line-height:1; }
+  #weatherValue {
+    display:block; color:#fff0cf; font-size:1.18rem;
+    line-height:1.2; font-weight:900; white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  #weatherBtn:hover { border-color:#e9b65a70; background:linear-gradient(145deg,#413526,#1b2435); transform:translateY(-1px); }
   #weatherBtn:disabled { opacity:.65; cursor:wait; }
   @media(max-width:520px) {
-    .header-widgets { gap:5px; width:min(100%, 360px); }
-    .header-widget { min-height:48px; padding:5px 8px; font-size:.7rem; border-radius:9px; }
-    .clock-widget { padding:5px 11px; gap:2px; }
-    .clock-caption { font-size:.58rem; }
-    #liveClock { font-size:clamp(1.22rem, 5.3vw, 1.5rem); letter-spacing:1.5px; }
-    #weatherBtn { min-width:72px; max-width:44%; padding-inline:9px; }
-    #weatherValue { font-size:.7rem; }
+    .header-widgets { gap:7px; width:min(100%,360px); }
+    .header-widget { min-height:62px; padding:8px 9px; border-radius:11px; }
+    .clock-caption,.weather-caption { font-size:.61rem; }
+    #liveClock { font-size:clamp(1.28rem,5.5vw,1.55rem); letter-spacing:1.5px; }
+    #weatherValue { font-size:1.05rem; }
   }
 
   /* ---- بطاقات الموظفين والفلاتر ---- */
@@ -443,7 +438,8 @@
       <strong id="liveClock">--:--:--</strong>
     </div>
     <button class="header-widget" id="weatherBtn" type="button" aria-label="اضغط لعرض درجة الحرارة">
-      <strong id="weatherValue">🌡️ --°C</strong>
+      <span class="weather-caption">درجة الحرارة</span>
+      <strong id="weatherValue">--°C</strong>
     </button>
     <div class="duty-summary" id="dutySummary" aria-live="polite">
     <div><div class="duty-summary-label">المناوب اليوم</div><div class="duty-summary-name" id="dutySummaryName">جارٍ تحديد المناوب...</div></div>
