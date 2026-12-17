@@ -158,30 +158,7 @@
     background: var(--surface);
     z-index: 1;
   }
-  @property --ring-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-  .day-num-ring::before {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: 50%;
-    padding: 2.5px;
-    background: conic-gradient(from var(--ring-angle, 0deg), transparent 0%, transparent 25%, var(--ring-color, var(--accent)) 45%, #ffffff 50%, var(--ring-color, var(--accent)) 55%, transparent 75%, transparent 100%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
-    animation: ring-spin 3s linear infinite;
-  }
-  .day-num-ring::after {
-    content: '';
-    position: absolute;
-    inset: -6px;
-    border-radius: 50%;
-    animation: ring-pulse 2.4s ease-in-out infinite;
-  }
-  @keyframes ring-spin { to { --ring-angle: 360deg; } }
-  @keyframes ring-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ring-color, var(--accent)) 45%, transparent); }
-    50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--ring-color, var(--accent)) 0%, transparent); }
-  }
+  /* رقم اليوم الحالي ثابت بدون حلقة أو نبض متحرك */
 
   .emp-0 { color: #00d4ff; font-weight: 700; }
   .emp-1 { color: #a78bfa; font-weight: 700; }
