@@ -1,0 +1,44 @@
+name: Teknocore shift reminders
+
+on:
+  schedule:
+    # 20:00 Asia/Baghdad (UTC+3): remind the employee on duty tomorrow.
+    - cron: "0 17 * * *"
+    # 07:00 Asia/Baghdad (UTC+3): remind today's employee.
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      reminder_mode:
+        description: Which reminder to send
+        required: true
+        type: choice
+        options:
+          - today
+          - tomorrow
+
+concurrency:
+  group: teknocore-shift-reminders
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send-reminder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Send shift reminder
+        env:
+          ONESIGNAL_APP_ID: "8394df04-1725-4ae8-a1a9-a654d23cc591"
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          REMINDER_MODE: ${{ inputs.reminder_mode || (github.event.schedule == '0 17 * * *' && 'tomorrow' || 'today') }}
+        run: node scripts/send-shift-reminders.mjs
