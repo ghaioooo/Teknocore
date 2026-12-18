@@ -711,10 +711,7 @@ const dutySummaryName = document.getElementById('dutySummaryName');
 const dutySummaryDate = document.getElementById('dutySummaryDate');
 const nextDutySummaryName = document.getElementById('nextDutySummaryName');
 const nextDutySummaryDate = document.getElementById('nextDutySummaryDate');
-if (dutySummaryName && employees[dutyIndex]) {
-  dutySummaryName.textContent = employees[dutyIndex].name;
-  document.getElementById('dutySummary').style.setProperty('--duty-color', employees[dutyIndex].color);
-}
+// يتم تحديث اسم المناوب اليوم لاحقاً مباشرةً من صف اليوم داخل الجدول، ليكون الجدول هو المصدر المعتمد.
 if (dutySummaryDate) {
   dutySummaryDate.textContent = dutyToday.toLocaleDateString('ar-IQ', {day:'numeric',month:'short'});
 }
@@ -800,6 +797,17 @@ const currentMonthPrefix=`${currentYear}/${String(currentMonth+1).padStart(2,'0'
 for(let day=1;day<=daysInMonth(currentYear,currentMonth);day++){
   const date=new Date(currentYear,currentMonth,day);
   buildRow(date,day,currentMonthPrefix,empForDate(date),date.getTime()===today.getTime(),date<today,false);
+}
+
+// بطاقة المناوب اليوم تُقرأ من صف اليوم الفعلي الذي تم إنشاؤه في الجدول.
+const todayTableRow = tbody.querySelector('tr.today');
+if (todayTableRow) {
+  const tableDutyIndex = Number(todayTableRow.dataset.emp);
+  const tableDutyEmployee = employees[tableDutyIndex];
+  if (tableDutyEmployee && dutySummaryName) {
+    dutySummaryName.textContent = tableDutyEmployee.name;
+    document.getElementById('dutySummary').style.setProperty('--duty-color', tableDutyEmployee.color);
+  }
 }
 
 
