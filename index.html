@@ -57,6 +57,8 @@
     line-height:1.15; font-weight:900; white-space:nowrap;
     letter-spacing:2px; font-variant-numeric:tabular-nums;
   }
+  .clock-date { display:block; color:#a9c4d8; font-size:.72rem; font-weight:700; line-height:1.2; letter-spacing:0; white-space:nowrap; }
+  @media(max-width:520px) { .clock-date { font-size:.66rem; } }
   #weatherBtn {
     flex-direction:column; gap:5px; width:100%; min-width:0;
     cursor:pointer; border-color:#e9b65a30;
@@ -402,6 +404,7 @@
     <div class="header-widget clock-widget" aria-label="الوقت المحلي">
       <span class="clock-caption">الوقت الآن</span>
       <strong id="liveClock">--:--:--</strong>
+      <span id="liveDate" class="clock-date"></span>
     </div>
     <button class="header-widget" id="weatherBtn" type="button" aria-label="اضغط لعرض درجة الحرارة">
       <span class="weather-caption">درجة الحرارة</span>
@@ -640,6 +643,8 @@ const clockFormatter = new Intl.DateTimeFormat('en-GB', { hour:'2-digit', minute
 function updateLocalClock() {
   const localNow = new Date();
   document.getElementById('liveClock').textContent = clockFormatter.format(localNow);
+  const dateElement = document.getElementById('liveDate');
+  if (dateElement) dateElement.textContent = localNow.toLocaleDateString('ar-IQ', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 }
 updateLocalClock();
 setInterval(updateLocalClock, 1000);
